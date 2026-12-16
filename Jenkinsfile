@@ -8,6 +8,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "thejusnparihar/simplecalculator"
+        PATH = "${tool 'Docker'}/bin:${env.PATH}"
     }
 
     stages {
