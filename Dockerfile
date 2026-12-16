@@ -1,9 +1,19 @@
 @'
-FROM eclipse-temurin:17-jre
+FROM jenkins/jenkins:lts-jdk21
 
-WORKDIR /app
+USER root
 
-COPY target/SimpleCalculator-1.0.jar app.jar
+# Install Maven and required utilities
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg maven && \
+    install -m 0755 -d /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && \
+    chmod a+r /etc/apt/keyrings/docker.asc && \
+    . /etc/os-release && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian ${VERSION_CODENAME} stable" > /etc/apt/sources.list.d/docker.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends docker-ce-cli && \
+    rm -rf /var/lib/apt/lists/*
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
-'@ | Set-Content Dockerfile
+USER jenkins
+'@ | Set-Content -Encoding ascii C:\DevOps\jenkins\Dockerfile
