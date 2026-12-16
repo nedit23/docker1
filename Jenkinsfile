@@ -1,4 +1,3 @@
-$jenkinsfile = @'
 pipeline {
     agent any
     tools {
@@ -47,10 +46,3 @@ pipeline {
         }
     }
 }
-'@
-
-[System.IO.File]::WriteAllText("$PWD\Jenkinsfile", $jenkinsfile, (New-Object System.Text.UTF8Encoding $false))
-
-git add Jenkinsfile
-git commit -m "Switch Jenkinsfile commands from bat to sh for Linux container"
-git push origin main
