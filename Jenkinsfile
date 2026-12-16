@@ -1,58 +1,56 @@
+$jenkinsfile = @'
 pipeline {
     agent any
-
     tools {
-        maven 'Maven3'
-        dockerTool 'Docker'
+        jdk 'JDK 25'
+        maven 'Maven-3.10'
     }
-
-    environment {
-        DOCKER_IMAGE = "thejusnparihar/simplecalculator"
-        PATH = "${tool 'Docker'}/bin:${env.PATH}"
-    }
-
     stages {
-
-        stage('Checkout') {
+        stage('SCM Synchronization') {
             steps {
+                echo 'Fetching source code from GitHub'
                 checkout scm
             }
         }
-
-        stage('Build and Test') {
+        stage('Static Verification') {
             steps {
+                echo 'Validating Maven project'
+                sh 'mvn validate'
+            }
+        }
+        stage('Compilation & Automated Testing') {
+            steps {
+                echo 'Compiling and executing JUnit tests'
                 sh 'mvn clean package'
             }
-        }
-
-        stage('Build Docker Image') {
-            steps {
-                sh 'docker build -t $DOCKER_IMAGE:latest .'
+            post {
+                always {
+                    junit '**/target/surefire-reports/*.xml'
+                }
             }
         }
-
-        stage('Push to Docker Hub') {
+        stage('SonarQube Analysis') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-credentials',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
-                )]) {
-                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
-                    sh 'docker push $DOCKER_IMAGE:latest'
-                    sh 'docker logout'
+                echo 'Starting SonarQube analysis'
+                withSonarQubeEnv('SonarQube-Local') {
+                    sh 'mvn sonar:sonar'
                 }
             }
         }
     }
-
     post {
         success {
-            echo 'Successfully pushed Docker image to Docker Hub!'
+            echo 'Build and SonarQube analysis completed!'
         }
-
         failure {
             echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
+'@
+
+[System.IO.File]::WriteAllText("$PWD\Jenkinsfile", $jenkinsfile, (New-Object System.Text.UTF8Encoding $false))
+
+git add Jenkinsfile
+git commit -m "Switch Jenkinsfile commands from bat to sh for Linux container"
+git push origin main
