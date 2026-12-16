@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -16,13 +15,13 @@ pipeline {
 
         stage('Build and Test') {
             steps {
-                bat 'mvn clean package'
+                sh 'mvn clean package'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+                sh 'docker build -t $DOCKER_IMAGE:latest .'
             }
         }
 
@@ -33,9 +32,9 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
-                    bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                    bat 'docker push %DOCKER_IMAGE%:latest'
-                    bat 'docker logout'
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh 'docker push $DOCKER_IMAGE:latest'
+                    sh 'docker logout'
                 }
             }
         }
